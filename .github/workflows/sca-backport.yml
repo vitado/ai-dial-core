@@ -1,0 +1,46 @@
+name: Security backport
+
+on:
+  workflow_dispatch:
+    inputs:
+      lines:
+        description: "Comma list of release lines X.Y (narrows the window)"
+        default: ""
+      force:
+        description: "Act at once, skip the hash and schedule checks"
+        type: boolean
+        default: false
+      dry-run:
+        description: "Compute and verify, write nothing"
+        type: boolean
+        default: true
+      dev-branch:
+        description: "Branch the picks come from (coverage fixtures)"
+        default: development
+      gpr:
+        description: "Pass GitHub Packages credentials (job token) to Gradle resolution"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  statuses: read
+  pull-requests: read
+  packages: read
+
+jobs:
+  backport:
+    uses: vitado/sca-backport-lab/.github/workflows/sca_backport.yml@95d314e54e28ace070a53b03b6c1c14cdbe9fd3e
+    with:
+      lines: ${{ inputs.lines }}
+      force: ${{ inputs.force || false }}
+      dry-run: ${{ inputs.dry-run }}
+      dev-branch: ${{ inputs.dev-branch }}
+      app-slug: vitado-sca-fix-test
+      app-client-id: ${{ vars.APP_CLIENT_ID }}
+    secrets:
+      app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
+      GPR_USERNAME: ${{ inputs.gpr && github.actor || '' }}
+      GPR_PASSWORD: ${{ inputs.gpr && secrets.GITHUB_TOKEN || '' }}
